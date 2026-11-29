@@ -47,3 +47,11 @@ This prevents ArduinoDroid's sketch dependency scanner from interpreting JavaScr
 `function` and `async` declarations as C++ declarations. The `.ino` includes
 `web_ui.h`, and the HTTP server still serves the same `index_html` PROGMEM array.
 The standalone `index.html` and the HTML embedded in `web_ui.h` were checked to match.
+
+
+## v2.30 update (reboot / file list / text fix)
+- Fixed the Wi-Fi reboot (RST: TASK WDT): in web mode the audio task now sends silence and yields, ADC2 pads (GPIO 11+) are not read, the watchdog is relaxed while Wi-Fi is on, WebSocket pad events are rate-limited, Wi-Fi TX power is lowered, and the pad task stack is larger.
+- Fixed the Files tab "Could not load file list": the 500-file limit was never counted (listing was unbounded and timed out). It now counts, yields during long listings, and answers HTTP 503 when the SD card is busy. The page waits up to 30 s.
+- Fixed garbled characters (e.g. "â€”"): added `<meta charset="utf-8">` and the server now sends `text/html; charset=utf-8`.
+- The Service Worker cache was bumped to v226 so installed PWAs pick up the new page.
+- Flash `ERO_PAD_OS_v2_30_FILELIST_CHARSET_FIX.ino` together with `web_ui.h` (same folder; only one .ino in the sketch folder).

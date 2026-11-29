@@ -8,6 +8,7 @@ const char index_html[] PROGMEM = R"rawhtml(
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -921,8 +922,8 @@ const char index_html[] PROGMEM = R"rawhtml(
         let listEl = document.getElementById('fileListContainer');
         listEl.innerHTML = '<div class="file-empty">Loading...</div>';
         let controller = new AbortController();
-        let timeoutId = setTimeout(() => controller.abort(), 8000);
-        fetch('/list-files', { signal: controller.signal }).then(r => r.json()).then(data => {
+        let timeoutId = setTimeout(() => controller.abort(), 30000);
+        fetch('/list-files', { signal: controller.signal }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(data => {
             clearTimeout(timeoutId);
             if (!data.files || data.files.length === 0) {
                 listEl.innerHTML = '<div class="file-empty">No sample files on SD card yet.</div>';
@@ -946,7 +947,7 @@ const char index_html[] PROGMEM = R"rawhtml(
             });
         }).catch(() => {
             clearTimeout(timeoutId);
-            listEl.innerHTML = '<div class="file-empty">Could not load file list -- the device may have restarted. <button class="btn btn-outline btn-sm" onclick="loadFileList()">Retry</button></div>';
+            listEl.innerHTML = '<div class="file-empty">Could not load file list -- the SD card is busy or the list is taking too long. <button class="btn btn-outline btn-sm" onclick="loadFileList()">Retry</button></div>';
         });
     }
 
